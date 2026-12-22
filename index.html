@@ -2,10 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Audio Visualizer</title>
+    <title>Audio Visualizer!</title>
     <style>canvas { background: #0d0d14; }</style>
 </head>
 <body>
+    <p>Add your file here: </p>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
     <canvas id="canvas" width="1500" height="700"></canvas>
@@ -107,7 +108,7 @@
 
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
-                const freqValue = data[p.freqIndex]; // grab this particle's frequency (0–255)
+                const freqValue = data[p.freqIndex];
                 p.update(freqValue);
                 p.draw(ctx);
             }
