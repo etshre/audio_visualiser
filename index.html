@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <title>Audio Visualizer</title>
+    <style>canvas { background: #0d0d14; }</style>
 </head>
 <body>
     <input type="file" id="file" accept="audio/*">
     <audio id="audio" controls></audio>
-    <canvas id="canvas" width="800" height="300"></canvas>
+    <canvas id="canvas" width="1500" height="700"></canvas>
 
     <script>
         // javascript goes here later!
@@ -41,11 +42,49 @@
 
                 data = new Uint8Array(analyzer.frequencyBinCount); // array of frequencies!
 
+                const spacing = canvas.width / data.length;
+                for (let i = 0; i < data.length; i++) {
+                    const x = i * spacing + spacing / 2;
+                    const baseY = canvas.height - 80; // resting line near bottom
+                    const hue = (i / data.length) * 360 + 180;
+
+                    particles.push(new Particle(x, baseY, hue, i));
+                }
+
                 draw();
             }
 
             audioCtx.resume();
         };
+
+        const particles = []
+
+        class Particle {
+            constructor(x, baseY, hue, freqIndex) {
+                this.x = x;
+                this.baseY = baseY;
+                this.y = baseY;
+                this.hue = hue;
+                this.size = Math.random() * 3 + 3;
+                this.freqIndex = freqIndex;
+            }
+
+            update(freqValue) {
+                const energy = freqValue / 255;
+
+                const maxJump = canvas.height * 0.65;
+                this.y = this.baseY - energy * maxJump;
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.fillStyle = `hsl(${this.hue * 120 + 60}, 90%, 60%)`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
 
         function draw() { // define a function called 'draw'
             analyzer.getByteFrequencyData(data);
@@ -54,12 +93,10 @@
 
             const barWidth = canvas.width / data.length; // define a bar width
 
-            ctx.fillStyle = "cyan";
-
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
                 const height = (data[i] / 255) * canvas.height;
                 ctx.fillStyle = `hsl(${i / data.length * 360 + 180}, 80%, 60%)`;
-
+                
                 ctx.fillRect(
                     i * barWidth,
                     canvas.height - height,
@@ -67,8 +104,16 @@
                     height
                 ); // create one bar!
             }
+
+            for (let i = 0; i < particles.length; i++) {
+                const p = particles[i];
+                const freqValue = data[p.freqIndex]; // grab this particle's frequency (0–255)
+                p.update(freqValue);
+                p.draw(ctx);
+            }
+
             requestAnimationFrame(draw);
-        }
+        };
     </script>
 </body>
 </html>
